@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enjoy Neon Dodge</title>
+
+<style>
+body{
+    margin:0;
+    background:linear-gradient(180deg,#050510,#0a0a25);
+    font-family:Arial;
+    text-align:center;
+    color:white;
+}
+
+h2{
+    margin:10px;
+    font-weight:600;
+}
+
+canvas{
+    background:#070716;
+    border-radius:12px;
+    box-shadow:0 0 20px #00ffcc55;
+    display:block;
+    margin:auto;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🎮 Enjoy Neon Dodge</h2>
+<p>👆 Дэлгэц дээр дарж хөдөлгөнө</p>
+
+<canvas id="game" width="400" height="520"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player = {
+    x:180,
+    y:470,
+    size:22
+};
+
+let obstacles=[];
+let score=0;
+let gameOver=false;
+
+/* ---------- TOUCH CONTROL ---------- */
+canvas.addEventListener("touchmove", e=>{
+    let rect = canvas.getBoundingClientRect();
+    player.x = e.touches[0].clientX - rect.left - player.size/2;
+});
+
+canvas.addEventListener("mousemove", e=>{
+    let rect = canvas.getBoundingClientRect();
+    player.x = e.clientX - rect.left - player.size/2;
+});
+
+/* ---------- SPAWN ---------- */
+function spawn(){
+    obstacles.push({
+        x:Math.random()*380,
+        y:-20,
+        size:20,
+        speed:3+Math.random()*3
+    });
+}
+
+/* ---------- DRAW PLAYER ---------- */
+function drawPlayer(){
+    ctx.fillStyle="#00ffcc";
+    ctx.shadowBlur=15;
+    ctx.shadowColor="#00ffcc";
+    ctx.fillRect(player.x,player.y,player.size,player.size);
+    ctx.shadowBlur=0;
+}
+
+/* ---------- GAME LOOP ---------- */
+function update(){
+
+    if(gameOver) return;
+
+    ctx.clearRect(0,0,400,520);
+
+    drawPlayer();
+
+    ctx.fillStyle="#ff3b3b";
+
+    obstacles.forEach((o,i)=>{
+        o.y+=o.speed;
+
+        ctx.shadowBlur=10;
+        ctx.shadowColor="#ff3b3b";
+        ctx.fillRect(o.x,o.y,o.size,o.size);
+        ctx.shadowBlur=0;
+
+        // collision
+        if(
+            player.x < o.x+o.size &&
+            player.x+player.size > o.x &&
+            player.y < o.y+o.size &&
+            player.y+player.size > o.y
+        ){
+            gameOver=true;
+            setTimeout(()=>{
+                alert("💀 Game Over\nScore: "+score);
+                location.reload();
+            },100);
+        }
+
+        if(o.y>520){
+            obstacles.splice(i,1);
+            score++;
+        }
+    });
+
+    ctx.fillStyle="white";
+    ctx.font="16px Arial";
+    ctx.fillText("Score: "+score,10,20);
+
+    requestAnimationFrame(update);
+}
+
+setInterval(spawn,900);
+update();
+</script>
+
+</body>
+</html>
